@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RoboSkills 3D Builder V0.2 — Offline 3D Building Instructions Studio (9 Robots)</title>
+  <link rel="icon" type="image/svg+xml" href="assets/roboskills_icon.svg">
+  <style>
+    :root { --bg:#09111f; --surface:#111d30; --s2:#182740; --border:#243857; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; --orange:#f97316; --green:#10b981; --blue:#2563eb; }
+    * { box-sizing:border-box; }
+    html, body { margin:0; height:100%; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+    .app { display:grid; grid-template-columns:300px 1fr; height:100vh; overflow:hidden; }
+    .sidebar { background:var(--surface); border-right:1px solid var(--border); display:flex; flex-direction:column; overflow:hidden; }
+    .sb-head { padding:14px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:10px; }
+    .sb-head img { width:28px; height:28px; }
+    .sb-head strong { font-size:15px; display:block; }
+    .sb-head small { color:var(--muted); font-size:11.5px; }
+    .sb-list { flex:1; overflow-y:auto; padding:10px; display:flex; flex-direction:column; gap:8px; }
+    .rb-btn {
+      width:100%; text-align:left; background:var(--s2); border:1.5px solid var(--border);
+      border-radius:10px; padding:8px; color:var(--text); cursor:pointer;
+      display:flex; gap:10px; align-items:center; transition:border-color .15s, background .15s;
+    }
+    .rb-btn:hover { border-color:var(--accent); }
+    .rb-btn.active { border-color:var(--orange); background:#1d3252; }
+    .rb-btn img { width:58px; height:44px; object-fit:contain; background:#eef5fc; border-radius:6px; flex-shrink:0; padding:2px; }
+    .rb-btn .r-name { font-size:12.5px; font-weight:700; line-height:1.25; }
+    .rb-btn .r-meta { font-size:11px; color:var(--muted); margin-top:2px; }
+    .sb-foot { padding:10px 14px; border-top:1px solid var(--border); display:flex; gap:8px; flex-wrap:wrap; font-size:12px; }
+    .sb-foot a { color:var(--accent); text-decoration:none; font-weight:600; }
+
+    .main { display:flex; flex-direction:column; min-width:0; height:100vh; }
+    .topbar { background:var(--surface); border-bottom:1px solid var(--border); padding:10px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .btn { background:var(--s2); color:#fff; border:1px solid var(--border); border-radius:8px; padding:6px 12px; font-size:12.5px; font-weight:700; cursor:pointer; }
+    .btn:hover { border-color:var(--accent); }
+    .btn.active { background:var(--blue); border-color:var(--accent); }
+    .btn-orange { background:var(--orange); border-color:var(--orange); }
+    .btn-green { background:var(--green); border-color:var(--green); }
+
+    .step-strip { background:#0d1728; border-bottom:1px solid var(--border); padding:8px 16px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .prog-track { width:130px; height:8px; background:#1e293b; border-radius:99px; overflow:hidden; }
+    .prog-fill { height:100%; width:0%; background:var(--green); transition:width .2s; }
+    .step-chip { display:inline-flex; align-items:center; gap:4px; background:var(--s2); border:1px solid var(--border); border-radius:7px; padding:3px 8px; font-size:11.5px; color:#e2e8f0; cursor:pointer; }
+    .step-chip.done { border-color:var(--green); background:rgba(16,185,129,.16); color:#6ee7b7; }
+    .step-chk { background:transparent; border:none; color:#94a3b8; cursor:pointer; padding:0 2px; font-size:13px; }
+
+    .pane { flex:1; min-height:0; position:relative; overflow:auto; }
+    iframe { width:100%; height:100%; border:0; background:#f4f7fb; display:block; }
+    .table-card { padding:18px; max-width:1280px; margin:0 auto; }
+    .search-bar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+    input[type=search] { background:#0b1322; color:#fff; border:1px solid var(--border); border-radius:8px; padding:8px 12px; font-size:13px; min-width:260px; }
+    .cat-pills { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { padding:9px 10px; border-bottom:1px solid var(--border); text-align:left; }
+    th { background:var(--s2); color:var(--accent); position:sticky; top:0; }
+    code { background:rgba(56,189,248,.12); color:var(--accent); padding:2px 6px; border-radius:5px; }
+    @media (max-width:860px) { .app { grid-template-columns:1fr; grid-template-rows:220px 1fr; } }
+  </style>
+</head>
+<body>
+<div style="background:#0f172a;color:#cbd5e1;border-bottom:1px solid #334155;padding:8px 18px;font-size:12px;text-align:center;">
+  <strong style="color:#38bdf8;">Independent Open-Source Educational Project:</strong>
+  RoboSkills Studio is <strong>not</strong> affiliated with, endorsed by, or sponsored by Studica® or WorldSkills®.
+  All 3D views &amp; images are <strong>100% original procedural schematics</strong> (zero third-party CAD meshes redistributed; use <code>tools/import_local_step.py</code> for private local STEP files).
+</div>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sb-head">
+      <img src="assets/roboskills_icon.svg" alt="3D Builder">
+      <div><strong>RoboSkills 3D Builder</strong><small>9 Modular 3D AMR Robots • Kit 70211</small></div>
+    </div>
+    <div class="sb-list" id="robot-list">Loading 9 robots...</div>
+    <div class="sb-foot">
+      <a href="index.html">← Home Page</a>
+      <span>•</span>
+      <a href="docs/tutorials/BUILDER_INSTALL_AND_USER_TUTORIAL.md">📘 Tutorial</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <strong id="active-title" style="font-size:15px;">WS Base Robot Mecanum</strong>
+        <div id="active-sub" style="font-size:12px; color:var(--muted);">Loading robot manual...</div>
+      </div>
+      <div style="display:flex; gap:7px; flex-wrap:wrap;">
+        <button type="button" class="btn active" data-view="manual">🧊 3D Manual</button>
+        <button type="button" class="btn" data-view="bom">📦 Robot BOM</button>
+        <button type="button" class="btn" data-view="kit">🧰 Kit 70211 (141)</button>
+        <button type="button" class="btn btn-orange" id="btn-popout">↗ Full Tab</button>
+      </div>
+    </header>
+
+    <div class="step-strip">
+      <span id="prog-text" style="font-size:12px; font-weight:700;">0/12 Steps (0%)</span>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+      <div id="step-pills" style="display:flex; gap:5px; flex-wrap:wrap;"></div>
+      <button type="button" class="btn" id="btn-reset" style="margin-left:auto; padding:3px 8px; font-size:11px;">Reset</button>
+    </div>
+
+    <div class="pane" id="view-manual">
+      <iframe id="manual-frame" title="Interactive 3D Building Instructions"></iframe>
+    </div>
+
+    <div class="pane" id="view-bom" hidden>
+      <div class="table-card">
+        <div class="search-bar">
+          <h2 id="bom-title" style="margin:0; font-size:18px;">Robot Bill of Materials</h2>
+          <input type="search" id="bom-search" placeholder="Search SKU, part name, or step...">
+          <button type="button" class="btn btn-green" id="btn-bom-csv">⬇ Export BOM CSV</button>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>SKU</th><th>Part Name</th><th>Step</th><th>Qty Robot</th><th>Qty Kit 70211</th></tr></thead>
+          <tbody id="bom-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="pane" id="view-kit" hidden>
+      <div class="table-card">
+        <div class="search-bar">
+          <h2 style="margin:0; font-size:18px;">Studica Kit 70211 — WorldSkills AMR Full Collection (141 Items)</h2>
+          <input type="search" id="kit-search" placeholder="Search SKU, item, or category...">
+          <a class="btn btn-green" href="building_instructions/Kit_70211_WorldSkills_AMR/kit_70211_parts_list.csv" download>⬇ Download Kit 70211 CSV</a>
+        </div>
+        <div class="cat-pills" id="kit-cats"></div>
+        <table>
+          <thead><tr><th>#</th><th>Category</th><th>Part #</th><th>Item Description</th><th>Total Qty</th><th>CAD</th></tr></thead>
+          <tbody id="kit-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const state = {
+  robots: [],
+  active: null,
+  view: "manual",
+  anchor: "",
+  partsCache: {},
+  kit: null,
+  kitCat: "ALL",
+  progress: JSON.parse(localStorage.getItem("sf_3d_builder_progress_v2") || "{}"),
+};
+
+function saveProg() { localStorage.setItem("sf_3d_builder_progress_v2", JSON.stringify(state.progress)); }
+function getDoneSet(rid) { return new Set(state.progress[rid] || []); }
+
+async function init() {
+  const manifest = await fetch("building_instructions/manifest.json").then(r => r.json());
+  state.robots = manifest.robots || [];
+  const params = new URLSearchParams(location.search);
+  const startId = params.get("robot") || manifest.default_robot_id || state.robots[0]?.id;
+  selectRobot(startId);
+}
+
+function renderSidebar() {
+  document.getElementById("robot-list").innerHTML = state.robots.map(r => {
+    const done = getDoneSet(r.id).size;
+    return `<button type="button" class="rb-btn ${state.active?.id === r.id ? "active" : ""}" data-rid="${r.id}">
+      <img src="building_instructions/${r.hero_image}" alt="${r.name}" loading="lazy">
+      <div>
+        <div class="r-name">${r.name}</div>
+        <div class="r-meta">${r.total_main_steps} steps • ${r.unique_part_types} parts • ${done}/${r.total_main_steps} done</div>
+      </div>
+    </button>`;
+  }).join("");
+  document.querySelectorAll(".rb-btn").forEach(b => b.onclick = () => selectRobot(b.dataset.rid));
+}
+
+function selectRobot(rid) {
+  const found = state.robots.find(r => r.id === rid) || state.robots[0];
+  if (!found) return;
+  state.active = found;
+  state.anchor = "";
+  document.getElementById("active-title").textContent = found.name;
+  document.getElementById("active-sub").textContent = `${found.subtitle} • ${found.total_main_steps} Main Steps • ${found.unique_part_types} Parts (${found.total_part_instances} pcs)`;
+  renderSidebar();
+  renderStepStrip();
+  loadManualIframe();
+  if (state.view === "bom") renderBom();
+}
+
+function renderStepStrip() {
+  const r = state.active;
+  if (!r) return;
+  const doneSet = getDoneSet(r.id);
+  const steps = [];
+  for (const ph of r.phases || []) for (const s of ph.steps || []) steps.push(s);
+  const pct = Math.round((doneSet.size / Math.max(1, steps.length)) * 100);
+  document.getElementById("prog-text").textContent = `${doneSet.size}/${steps.length} Steps (${pct}%)`;
+  document.getElementById("prog-fill").style.width = `${pct}%`;
+  document.getElementById("step-pills").innerHTML = steps.map(s => {
+    const done = doneSet.has(s.step);
+    return `<span class="step-chip ${done ? "done" : ""}" data-anchor="${s.anchor}" title="${s.title}">
+      ${done ? "✓ " : ""}Step ${s.step}
+      <button type="button" class="step-chk" data-toggle="${s.step}">${done ? "☑" : "☐"}</button>
+    </span>`;
+  }).join("");
+  document.querySelectorAll("[data-anchor]").forEach(el => el.onclick = () => {
+    state.anchor = el.dataset.anchor;
+    switchView("manual");
+    loadManualIframe();
+  });
+  document.querySelectorAll("[data-toggle]").forEach(btn => btn.onclick = (e) => {
+    e.stopPropagation();
+    const num = Number(btn.dataset.toggle);
+    const set = getDoneSet(r.id);
+    if (set.has(num)) set.delete(num); else set.add(num);
+    state.progress[r.id] = Array.from(set).sort((a,b) => a - b);
+    saveProg();
+    renderStepStrip();
+    renderSidebar();
+  });
+}
+
+function loadManualIframe() {
+  if (!state.active) return;
+  const url = `building_instructions/${state.active.html_entry}${state.anchor ? "#" + state.anchor : ""}`;
+  const f = document.getElementById("manual-frame");
+  if (f.dataset.src !== url) { f.src = url; f.dataset.src = url; }
+}
+
+async function renderBom() {
+  const r = state.active;
+  if (!r) return;
+  if (!state.partsCache[r.id]) {
+    state.partsCache[r.id] = await fetch(`building_instructions/${r.parts_json}`).then(res => res.json());
+  }
+  const data = state.partsCache[r.id];
+  const q = document.getElementById("bom-search").value.trim().toLowerCase();
+  document.getElementById("bom-title").textContent = `${r.name} — Bill of Materials (${data.unique_part_types} Parts / ${data.total_part_instances} pcs)`;
+  const rows = (data.parts || []).filter(p => !q || `${p.kit_part_number} ${p.part_name} ${p.build_level}`.toLowerCase().includes(q));
+  document.getElementById("bom-tbody").innerHTML = rows.map(p =>
+    `<tr><td>${p.no}</td><td><code>${p.kit_part_number}</code></td><td><strong>${p.part_name}</strong></td><td>${p.build_level}</td><td><strong>${p.qty_in_robot}×</strong></td><td>${p.qty_in_kit_70211 ?? "—"}</td></tr>`
+  ).join("");
+}
+
+async function renderKit() {
+  if (!state.kit) {
+    state.kit = await fetch("building_instructions/Kit_70211_WorldSkills_AMR/kit_70211_parts_list.json").then(r => r.json());
+    const cats = ["ALL", ...Array.from(new Set((state.kit.parts || []).map(p => p.category)))];
+    document.getElementById("kit-cats").innerHTML = cats.map(c =>
+      `<button type="button" class="btn ${c === "ALL" ? "active" : ""}" data-cat="${c}" style="padding:4px 9px; font-size:11.5px;">${c}</button>`
+    ).join("");
+    document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => {
+      state.kitCat = b.dataset.cat;
+      document.querySelectorAll("[data-cat]").forEach(x => x.classList.toggle("active", x === b));
+      renderKit();
+    });
+  }
+  const q = document.getElementById("kit-search").value.trim().toLowerCase();
+  const rows = (state.kit.parts || []).filter(p =>
+    (state.kitCat === "ALL" || p.category === state.kitCat) &&
+    (!q || `${p.part_number} ${p.item} ${p.category}`.toLowerCase().includes(q))
+  );
+  document.getElementById("kit-tbody").innerHTML = rows.map(p =>
+    `<tr><td>${p.item_no}</td><td>${p.category}</td><td><code>${p.part_number}</code></td><td><strong>${p.item}</strong></td><td>${p.total_qty}</td><td>${p.cad_status || "—"}</td></tr>`
+  ).join("");
+}
+
+function switchView(v) {
+  state.view = v;
+  ["manual", "bom", "kit"].forEach(k => document.getElementById(`view-${k}`).hidden = k !== v);
+  document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+  if (v === "bom") renderBom();
+  if (v === "kit") renderKit();
+}
+
+document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => switchView(b.dataset.view));
+document.getElementById("bom-search").oninput = renderBom;
+document.getElementById("kit-search").oninput = renderKit;
+document.getElementById("btn-popout").onclick = () => {
+  if (state.active) window.open(`building_instructions/${state.active.html_entry}${state.anchor ? "#" + state.anchor : ""}`, "_blank");
+};
+document.getElementById("btn-reset").onclick = () => {
+  if (!state.active) return;
+  state.progress[state.active.id] = [];
+  saveProg(); renderStepStrip(); renderSidebar();
+};
+document.getElementById("btn-bom-csv").onclick = () => {
+  if (!state.active) return;
+  const csvPath = `building_instructions/${state.active.folder}/parts_list.csv`;
+  window.open(csvPath, "_blank");
+};
+
+init();
+</script>
+</body>
+</html>
